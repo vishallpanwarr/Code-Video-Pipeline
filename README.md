@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35528007/README.md)
 # CodingVishal.py — 9:16 Code Quiz Video Studio
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
