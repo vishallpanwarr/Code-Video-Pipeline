@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodingVishal.py</title>
+
+  <!-- HighlightJS for Python Theme -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+
+  <!-- html2canvas for 4K Transparent PNG Capture -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- Fira Code Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0b0f19;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 20px;
+      gap: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 960px;
+      align-items: center;
+    }
+
+    input[type="number"] {
+      background: #161b26;
+      border: 1px solid #2d3748;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 1rem;
+      width: 110px;
+      outline: none;
+    }
+
+    button#exportBtn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button#exportBtn:disabled {
+      background: #475569;
+      cursor: not-allowed;
+    }
+
+    textarea#codeInput {
+      width: 100%;
+      max-width: 960px;
+      height: 150px;
+      background: #161b26;
+      color: #e2e8f0;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: 'Fira Code', monospace;
+      font-size: 1rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    /* 960x540 * 4x scale = 3840x2160 Pure 4K with Transparent Background */
+    #captureArea {
+      width: 960px;
+      height: 540px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .window-card {
+      width: 100%;
+      height: 100%;
+      background: #0f1319;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .window-header {
+      height: 60px;
+      background: #161a22;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .dots {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .tab-active {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0f1319;
+      height: 60px;
+      padding: 0 24px;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-bottom: none;
+      margin-left: 40px;
+      position: relative;
+    }
+
+    .py-icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    .window-title {
+      font-family: system-ui, sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      user-select: none;
+    }
+
+    .plus-btn {
+      color: #4b5563;
+      font-size: 1.4rem;
+      margin-left: 18px;
+      user-select: none;
+    }
+
+    .code-container {
+      flex: 1;
+      padding: 40px 48px;
+      display: flex;
+      align-items: flex-start;
+      overflow: hidden;
+    }
+
+    pre {
+      width: 100%;
+      margin: 0;
+    }
+
+    code#codePreview {
+      font-family: 'Fira Code', monospace;
+      font-size: 1.7rem;
+      line-height: 1.8;
+      background: transparent !important;
+      padding: 0 !important;
+      white-space: pre-wrap;
+    }
+
+    .hljs-keyword { color: #f97316 !important; }
+    .hljs-number { color: #60a5fa !important; }
+    .hljs-title { color: #f8fafc !important; }
+    .hljs-variable, .hljs-punctuation { color: #f8fafc !important; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <input type="number" id="startNum" value="1" title="Starting Digit" />
+    <button id="exportBtn">Export 5 Pure 4K Images</button>
+  </div>
+
+  <textarea id="codeInput">A = {{NUM}}
+B = 98
+print(A-B)</textarea>
+
+  <div id="captureArea">
+    <div class="window-card">
+      <div class="window-header">
+        <div class="dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="tab-active">
+          <svg class="py-icon" viewBox="0 0 48 48">
+            <path fill="#306998" d="M24 4C13 4 12 5 12 8v4h12v2H10c-3 0-5 2-5 5v12c0 3 2 5 5 5h3v-4c0-3 3-6 6-6h11c3 0 4-2 4-5V10c0-3-2-6-10-6zm-4 3c1 0 1.5.5 1.5 1.5S21 10 20 10s-1.5-.5-1.5-1.5S19 7 20 7z"/>
+            <path fill="#FFE873" d="M24 44c11 0 12-1 12-4v-4H24v-2h14c3 0 5-2 5-5V17c0-3-2-5-5-5h-3v4c0 3-3 6-6 6H18c-3 0-4 2-4 5v11c0 3 2 6 10 6zm4-3c-1 0-1.5-.5-1.5-1.5s.5-1.5 1.5-1.5 1.5.5 1.5 1.5-.5 1.5-1.5 1.5z"/>
+          </svg>
+          <div class="window-title">CodingVishal.py</div>
+        </div>
+        <span class="plus-btn">+</span>
+      </div>
+      <div class="code-container">
+        <pre><code id="codePreview" class="language-python"></code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const codeInput = document.getElementById('codeInput');
+    const codePreview = document.getElementById('codePreview');
+    const startNumInput = document.getElementById('startNum');
+    const exportBtn = document.getElementById('exportBtn');
+    const captureArea = document.getElementById('captureArea');
+
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    function updatePreview(digit) {
+      codePreview.textContent = codeInput.value.replace(/\{\{NUM\}\}/g, digit);
+      delete codePreview.dataset.highlighted;
+      hljs.highlightElement(codePreview);
+    }
+
+    codeInput.addEventListener('input', () => updatePreview(startNumInput.value || 1));
+    startNumInput.addEventListener('input', () => updatePreview(startNumInput.value || 1));
+
+    updatePreview(startNumInput.value || 1);
+
+    exportBtn.addEventListener('click', async () => {
+      const startDigit = parseInt(startNumInput.value, 10) || 1;
+      exportBtn.disabled = true;
+      exportBtn.textContent = 'Exporting 4K PNGs...';
+
+      for (let i = 0; i < 5; i++) {
+        const currentDigit = startDigit + i;
+        updatePreview(currentDigit);
+        await sleep(100);
+
+        const canvas = await html2canvas(captureArea, {
+          scale: 4,
+          backgroundColor: null,
+          useCORS: true,
+          logging: false
+        });
+
+        const link = document.createElement('a');
+        link.download = `CodingVishal_${currentDigit}.png`;
+        link.href = canvas.toDataURL('image/png', 1.0);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        await sleep(400);
+      }
+
+      updatePreview(startDigit);
+      exportBtn.disabled = false;
+      exportBtn.textContent = 'Export 5 Pure 4K Images';
+    });
+  </script>
+
+</body>
+</html>

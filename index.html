@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodingVishal.py — Standalone 9:16 Video Studio</title>
+
+  <!-- HighlightJS for Python Theme -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+
+  <!-- html2canvas for 4K Transparent PNG Capture -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- mp4-muxer & JSZip for 100% Client-Side MP4 + ZIP Export -->
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131926;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --input-bg: #0c101b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 36px 20px 64px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: rgba(37, 99, 235, 0.15);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      color: #60a5fa;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+    }
+
+    .upload-zone {
+      border: 1.5px dashed rgba(96, 165, 250, 0.35);
+      background: rgba(37, 99, 235, 0.05);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .upload-zone.dragover {
+      border-color: #60a5fa;
+      background: rgba(37, 99, 235, 0.14);
+    }
+
+    .upload-info { display: flex; flex-direction: column; gap: 4px; }
+    .upload-info strong { font-size: 0.95rem; }
+    .upload-info span { font-size: 0.83rem; color: var(--muted); }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-secondary:hover { background: #273549; }
+
+    label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    textarea#codeInput {
+      width: 100%;
+      min-height: 150px;
+      background: var(--input-bg);
+      color: #e2e8f0;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .control-group input,
+    .control-group select {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px 26px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-bar {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      font-size: 0.9rem;
+    }
+    .status-bar.visible { display: flex; }
+    .status-bar.error {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 16px;
+    }
+
+    .video-card {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-card video {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: #070a11;
+      display: block;
+    }
+    .video-card-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .video-title { font-size: 0.85rem; font-weight: 600; color: #e2e8f0; }
+    .card-actions { display: flex; gap: 8px; }
+    .card-actions a { flex: 1; justify-content: center; font-size: 0.8rem; padding: 8px 10px; }
+
+    #resultsPanel { display: none; }
+    #resultsPanel.visible { display: block; }
+
+    /* Offscreen Base Code Photo Generator (exact attached design) */
+    #offscreenStage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      pointer-events: none;
+    }
+
+    #captureArea {
+      width: 960px;
+      height: 540px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .window-card {
+      width: 100%;
+      height: 100%;
+      background: #0f1319;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .window-header {
+      height: 60px;
+      background: #161a22;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .dots { display: flex; gap: 12px; align-items: center; }
+    .dot { width: 15px; height: 15px; border-radius: 50%; }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .tab-active {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0f1319;
+      height: 60px;
+      padding: 0 24px;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-bottom: none;
+      margin-left: 40px;
+      position: relative;
+    }
+
+    .py-icon { width: 18px; height: 18px; }
+    .window-title {
+      font-family: system-ui, sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      user-select: none;
+    }
+    .plus-btn { color: #4b5563; font-size: 1.4rem; margin-left: 18px; user-select: none; }
+
+    .code-container {
+      flex: 1;
+      padding: 40px 48px;
+      display: flex;
+      align-items: flex-start;
+      overflow: hidden;
+    }
+
+    pre { width: 100%; margin: 0; }
+    code#codePreview {
+      font-family: 'Fira Code', monospace;
+      font-size: 1.7rem;
+      line-height: 1.8;
+      background: transparent !important;
+      padding: 0 !important;
+      white-space: pre-wrap;
+    }
+    .hljs-keyword { color: #f97316 !important; }
+    .hljs-number { color: #60a5fa !important; }
+    .hljs-title { color: #f8fafc !important; }
+    .hljs-variable, .hljs-punctuation { color: #f8fafc !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>CodingVishal.py Studio</h1>
+        <span class="brand-badge">100% Browser • 9:16 MP4 • No Server Needed</span>
+      </div>
+      <p class="subtitle">Open this HTML file anywhere (or host on GitHub Pages), paste or upload your code with <code>{{NUM}}</code>, and download all 5 videos.</p>
+    </header>
+
+    <section class="panel">
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-info">
+          <strong>Upload a .py or .txt code file (optional)</strong>
+          <span id="fileNameLabel">Drag &amp; drop a file here, or click to browse — or edit the code below.</span>
+        </div>
+        <button type="button" class="btn-secondary" id="browseBtn">Choose File</button>
+        <input type="file" id="fileInput" accept=".py,.txt" hidden />
+      </div>
+
+      <label class="field-label" for="codeInput">Python Code Template (use <code>{{NUM}}</code> for sequential digits)</label>
+      <textarea id="codeInput">A = {{NUM}}
+B = 98
+print(A-B)</textarea>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label class="field-label" for="startNum">Starting Digit</label>
+          <input type="number" id="startNum" value="1" />
+        </div>
+        <div class="control-group">
+          <label class="field-label" for="countNum">Variations (Images &amp; Videos)</label>
+          <input type="number" id="countNum" value="5" min="1" max="20" />
+        </div>
+        <div class="control-group">
+          <label class="field-label" for="durationNum">Video Length (seconds)</label>
+          <input type="number" id="durationNum" value="9" min="1" max="60" step="0.5" />
+        </div>
+        <div class="control-group">
+          <label class="field-label" for="resolutionSelect">9:16 Video Quality</label>
+          <select id="resolutionSelect">
+            <option value="2160x3840" selected>4K Vertical (2160×3840)</option>
+            <option value="1080x1920">Full HD Vertical (1080×1920)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="field-label" for="headerText">Video Header Text</label>
+          <input type="text" id="headerText" value="What is the output ?" />
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn-primary" id="generateBtn">Generate 5 Videos</button>
+        <span class="subtitle">Generates 4K transparent PNGs + 9:16 H.264 MP4s right in your browser.</span>
+      </div>
+
+      <div class="status-bar" id="statusBar">
+        <div class="spinner" id="statusSpinner"></div>
+        <span id="statusText">Ready</span>
+      </div>
+    </section>
+
+    <section class="panel" id="resultsPanel">
+      <div class="results-header">
+        <div>
+          <h2 style="font-size: 1.15rem;">Generated Videos</h2>
+          <p class="subtitle" id="resultsSub"></p>
+        </div>
+        <button type="button" class="btn-success" id="downloadAllBtn">Download All Videos (ZIP)</button>
+      </div>
+      <div class="results-grid" id="resultsGrid"></div>
+    </section>
+  </div>
+
+  <!-- Offscreen base generator matching attached CodingVishal.py template -->
+  <div id="offscreenStage">
+    <div id="captureArea">
+      <div class="window-card">
+        <div class="window-header">
+          <div class="dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="tab-active">
+            <svg class="py-icon" viewBox="0 0 48 48">
+              <path fill="#306998" d="M24 4C13 4 12 5 12 8v4h12v2H10c-3 0-5 2-5 5v12c0 3 2 5 5 5h3v-4c0-3 3-6 6-6h11c3 0 4-2 4-5V10c0-3-2-6-10-6zm-4 3c1 0 1.5.5 1.5 1.5S21 10 20 10s-1.5-.5-1.5-1.5S19 7 20 7z"/>
+              <path fill="#FFE873" d="M24 44c11 0 12-1 12-4v-4H24v-2h14c3 0 5-2 5-5V17c0-3-2-5-5-5h-3v4c0 3-3 6-6 6H18c-3 0-4 2-4 5v11c0 3 2 6 10 6zm4-3c-1 0-1.5-.5-1.5-1.5s.5-1.5 1.5-1.5 1.5.5 1.5 1.5-.5 1.5-1.5 1.5z"/>
+            </svg>
+            <div class="window-title">CodingVishal.py</div>
+          </div>
+          <span class="plus-btn">+</span>
+        </div>
+        <div class="code-container">
+          <pre><code id="codePreview" class="language-python"></code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+    const fileNameLabel = document.getElementById('fileNameLabel');
+    const codeInput = document.getElementById('codeInput');
+    const codePreview = document.getElementById('codePreview');
+    const captureArea = document.getElementById('captureArea');
+    const startNum = document.getElementById('startNum');
+    const countNum = document.getElementById('countNum');
+    const durationNum = document.getElementById('durationNum');
+    const resolutionSelect = document.getElementById('resolutionSelect');
+    const headerText = document.getElementById('headerText');
+    const generateBtn = document.getElementById('generateBtn');
+    const statusBar = document.getElementById('statusBar');
+    const statusSpinner = document.getElementById('statusSpinner');
+    const statusText = document.getElementById('statusText');
+    const resultsPanel = document.getElementById('resultsPanel');
+    const resultsSub = document.getElementById('resultsSub');
+    const resultsGrid = document.getElementById('resultsGrid');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let generatedItems = [];
+
+    function formatTimestamp() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+    }
+
+    function updateButtonLabel() {
+      const c = parseInt(countNum.value, 10) || 5;
+      generateBtn.textContent = `Generate ${c} Video${c === 1 ? '' : 's'}`;
+    }
+    countNum.addEventListener('input', updateButtonLabel);
+
+    function loadUploadedFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        codeInput.value = e.target.result;
+        fileNameLabel.textContent = `Loaded: ${file.name}`;
+      };
+      reader.readAsText(file);
+    }
+
+    browseBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+    uploadZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => loadUploadedFile(e.target.files[0]));
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) loadUploadedFile(e.dataTransfer.files[0]);
+    });
+
+    function setStatus(message, { loading = false, error = false } = {}) {
+      statusBar.className = 'status-bar visible' + (error ? ' error' : '');
+      statusSpinner.style.display = loading ? 'block' : 'none';
+      statusText.textContent = message;
+    }
+
+    function updatePreview(digit) {
+      codePreview.textContent = codeInput.value.replace(/\{\{NUM\}\}/g, digit);
+      delete codePreview.dataset.highlighted;
+      hljs.highlightElement(codePreview);
+    }
+
+    function compactCodeCard(sourceCanvas) {
+      const w = sourceCanvas.width;
+      const h = sourceCanvas.height;
+      const ctx = sourceCanvas.getContext('2d');
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+
+      // Trim transparent outer margin
+      let minX = w, minY = h, maxX = 0, maxY = 0;
+      for (let y = 0; y < h; y += 4) {
+        for (let x = 0; x < w; x += 4) {
+          if (imgData[(y * w + x) * 4 + 3] > 10) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      const cw = Math.max(1, maxX - minX + 1);
+      const ch = Math.max(1, maxY - minY + 1);
+      const card = document.createElement('canvas');
+      card.width = cw;
+      card.height = ch;
+      card.getContext('2d').drawImage(sourceCanvas, minX, minY, cw, ch, 0, 0, cw, ch);
+
+      // Find where code text ends inside the card body (#0f1319 = 15,19,25)
+      const cData = card.getContext('2d').getImageData(0, 0, cw, ch).data;
+      let contentMaxX = 0, contentMaxY = 0;
+      const bodyTop = Math.min(400, Math.floor(ch / 3));
+      const bodyBottom = Math.max(bodyTop + 1, ch - 180);
+      const bodyRight = Math.max(200, cw - 180);
+
+      for (let y = bodyTop; y < bodyBottom; y += 4) {
+        for (let x = 180; x < bodyRight; x += 4) {
+          const idx = (y * cw + x) * 4;
+          const r = cData[idx], g = cData[idx + 1], b = cData[idx + 2], a = cData[idx + 3];
+          if (a > 200 && (Math.abs(r - 15) > 12 || Math.abs(g - 19) > 12 || Math.abs(b - 25) > 12)) {
+            if (x > contentMaxX) contentMaxX = x;
+            if (y > contentMaxY) contentMaxY = y;
+          }
+        }
+      }
+
+      const keepLeft = Math.min(cw - 200, Math.max(1750, contentMaxX + 260));
+      const keepTop = Math.min(ch - 200, Math.max(950, contentMaxY + 220));
+      const edgeR = 180, edgeB = 180;
+      const newW = keepLeft + edgeR < cw ? keepLeft + edgeR : cw;
+      const newH = keepTop + edgeB < ch ? keepTop + edgeB : ch;
+      if (newW === cw && newH === ch) return card;
+
+      const out = document.createElement('canvas');
+      out.width = newW;
+      out.height = newH;
+      const octx = out.getContext('2d');
+      octx.drawImage(card, 0, 0, keepLeft, keepTop, 0, 0, keepLeft, keepTop);
+      if (newW < cw) octx.drawImage(card, cw - edgeR, 0, edgeR, keepTop, keepLeft, 0, edgeR, keepTop);
+      if (newH < ch) octx.drawImage(card, 0, ch - edgeB, keepLeft, edgeB, 0, keepTop, keepLeft, edgeB);
+      if (newW < cw && newH < ch) octx.drawImage(card, cw - edgeR, ch - edgeB, edgeR, edgeB, keepLeft, keepTop, edgeR, edgeB);
+      return out;
+    }
+
+    function buildVerticalFrame(pngCanvas, width, height, question) {
+      const frame = document.createElement('canvas');
+      frame.width = width;
+      frame.height = height;
+      const ctx = frame.getContext('2d');
+
+      ctx.fillStyle = '#0b0f19';
+      ctx.fillRect(0, 0, width, height);
+
+      const scaleFactor = width / 2160;
+      const card = compactCodeCard(pngCanvas);
+      const targetW = Math.round(width * 0.95);
+      const targetH = Math.round(targetW * (card.height / card.width));
+
+      const fontSize = Math.round(160 * scaleFactor);
+      ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      const metrics = ctx.measureText(question);
+      const textW = metrics.width;
+      const textH = fontSize;
+      const underlineGap = Math.round(56 * scaleFactor);
+      const underlineH = Math.round(12 * scaleFactor);
+      const cardGap = Math.round(140 * scaleFactor);
+      const totalGroupH = textH + underlineGap + underlineH + cardGap + targetH;
+      const textY = Math.max(Math.round(220 * scaleFactor), Math.round((height - totalGroupH) / 2 - 40 * scaleFactor));
+
+      // Header text with subtle shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.fillText(question, width / 2 + 4 * scaleFactor, textY + 6 * scaleFactor);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(question, width / 2, textY);
+
+      // Accent underline
+      const underlineW = Math.min(textW, Math.round(820 * scaleFactor));
+      const ux = (width - underlineW) / 2;
+      const uy = textY + textH + underlineGap;
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath();
+      ctx.roundRect(ux, uy, underlineW, underlineH, underlineH / 2);
+      ctx.fill();
+
+      // Code card
+      const pasteX = Math.round((width - targetW) / 2);
+      const pasteY = uy + underlineH + cardGap;
+      ctx.drawImage(card, pasteX, pasteY, targetW, targetH);
+
+      return frame;
+    }
+
+    async function encodeMp4WithWebCodecs(frameCanvas, durationSec) {
+      const width = frameCanvas.width;
+      const height = frameCanvas.height;
+      const fps = 30;
+      const totalFrames = Math.max(1, Math.round(durationSec * fps));
+
+      // Test H.264 Level 5.1 (4K) or Level 4.2 (1080p)
+      const videoConfig = {
+        codec: width >= 2160 ? 'avc1.640033' : 'avc1.64002a',
+        width,
+        height,
+        bitrate: width >= 2160 ? 6_000_000 : 3_000_000,
+        framerate: fps,
+      };
+      const vSupport = await VideoEncoder.isConfigSupported(videoConfig);
+      if (!vSupport.supported) {
+        throw new Error('H.264 VideoEncoder not supported for this resolution.');
+      }
+
+      let useAudio = false;
+      const audioConfig = {
+        codec: 'mp4a.40.2',
+        sampleRate: 44100,
+        numberOfChannels: 2,
+        bitrate: 128000,
+      };
+      if (typeof AudioEncoder !== 'undefined') {
+        try {
+          const aSupport = await AudioEncoder.isConfigSupported(audioConfig);
+          useAudio = aSupport.supported;
+        } catch (_) {
+          useAudio = false;
+        }
+      }
+
+      const muxerOpts = {
+        target: new Mp4Muxer.ArrayBufferTarget(),
+        video: { codec: 'avc', width, height },
+        fastStart: 'in-memory',
+      };
+      if (useAudio) {
+        muxerOpts.audio = { codec: 'aac', sampleRate: 44100, numberOfChannels: 2 };
+      }
+
+      const muxer = new Mp4Muxer.Muxer(muxerOpts);
+
+      const videoEncoder = new VideoEncoder({
+        output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+        error: (e) => { throw e; },
+      });
+      videoEncoder.configure(videoConfig);
+
+      const bitmap = await createImageBitmap(frameCanvas);
+      const frameDurationUs = Math.round(1_000_000 / fps);
+      for (let i = 0; i < totalFrames; i++) {
+        const vf = new VideoFrame(bitmap, {
+          timestamp: i * frameDurationUs,
+          duration: frameDurationUs,
+        });
+        videoEncoder.encode(vf, { keyFrame: i % 30 === 0 });
+        vf.close();
+      }
+      bitmap.close();
+      await videoEncoder.flush();
+      videoEncoder.close();
+
+      if (useAudio) {
+        const audioEncoder = new AudioEncoder({
+          output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+          error: (e) => { throw e; },
+        });
+        audioEncoder.configure(audioConfig);
+        const sampleRate = 44100;
+        const chunkSamples = 1024;
+        const totalSamples = Math.round(durationSec * sampleRate);
+        const silentBuf = new Float32Array(chunkSamples * 2);
+        for (let offset = 0; offset < totalSamples; offset += chunkSamples) {
+          const count = Math.min(chunkSamples, totalSamples - offset);
+          const data = count === chunkSamples ? silentBuf : new Float32Array(count * 2);
+          const ad = new AudioData({
+            format: 'f32-planar',
+            sampleRate,
+            numberOfFrames: count,
+            numberOfChannels: 2,
+            timestamp: Math.round((offset / sampleRate) * 1_000_000),
+            data,
+          });
+          audioEncoder.encode(ad);
+          ad.close();
+        }
+        await audioEncoder.flush();
+        audioEncoder.close();
+      }
+
+      muxer.finalize();
+      return {
+        blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }),
+        ext: 'mp4',
+      };
+    }
+
+    async function encodeWithMediaRecorder(frameCanvas, durationSec) {
+      const stream = frameCanvas.captureStream(30);
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const dest = audioCtx.createMediaStreamDestination();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0;
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start();
+      dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+
+      const mimeTypes = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm',
+      ];
+      const mimeType = mimeTypes.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const chunks = [];
+      const rec = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 4_000_000 } : undefined);
+      rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+      const done = new Promise((resolve) => {
+        rec.onstop = () => resolve(new Blob(chunks, { type: mimeType || `video/${ext}` }));
+      });
+      rec.start();
+      await sleep(durationSec * 1000);
+      rec.stop();
+      const blob = await done;
+      osc.stop();
+      audioCtx.close();
+      return { blob, ext };
+    }
+
+    generateBtn.addEventListener('click', async () => {
+      if (typeof html2canvas !== 'function') {
+        setStatus('Error: html2canvas failed to load. Check your internet connection.', { error: true });
+        return;
+      }
+
+      const start = parseInt(startNum.value, 10) || 1;
+      const count = Math.max(1, Math.min(20, parseInt(countNum.value, 10) || 5));
+      const duration = Math.max(1, parseFloat(durationNum.value) || 9);
+      const [vidW, vidH] = resolutionSelect.value.split('x').map(Number);
+      const question = headerText.value || 'What is the output ?';
+      const timestamp = formatTimestamp();
+
+      generateBtn.disabled = true;
+      resultsPanel.classList.remove('visible');
+      resultsGrid.innerHTML = '';
+      generatedItems = [];
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        for (let i = 0; i < count; i++) {
+          const digit = start + i;
+          setStatus(`Rendering image & encoding video ${i + 1} of ${count} (digit ${digit})...`, { loading: true });
+
+          updatePreview(digit);
+          await sleep(100);
+
+          const pngCanvas = await html2canvas(captureArea, {
+            scale: 4,
+            backgroundColor: null,
+            useCORS: true,
+            logging: false,
+          });
+
+          const pngBlob = await new Promise((r) => pngCanvas.toBlob(r, 'image/png', 1.0));
+          const frameCanvas = buildVerticalFrame(pngCanvas, vidW, vidH, question);
+
+          let videoResult;
+          if (typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined') {
+            try {
+              videoResult = await encodeMp4WithWebCodecs(frameCanvas, duration);
+            } catch (_) {
+              videoResult = await encodeWithMediaRecorder(frameCanvas, duration);
+            }
+          } else {
+            videoResult = await encodeWithMediaRecorder(frameCanvas, duration);
+          }
+
+          const pngName = `${timestamp}_${digit}.png`;
+          const vidName = `${timestamp}_${digit}.${videoResult.ext}`;
+          const pngUrl = URL.createObjectURL(pngBlob);
+          const vidUrl = URL.createObjectURL(videoResult.blob);
+
+          generatedItems.push({ digit, pngName, vidName, pngBlob, vidBlob: videoResult.blob });
+
+          const card = document.createElement('div');
+          card.className = 'video-card';
+          card.innerHTML = `
+            <video controls playsinline preload="metadata" src="${vidUrl}"></video>
+            <div class="video-card-body">
+              <div class="video-title">${vidName}</div>
+              <div class="card-actions">
+                <a class="btn-secondary" href="${vidUrl}" download="${vidName}">${videoResult.ext.toUpperCase()}</a>
+                <a class="btn-secondary" href="${pngUrl}" download="${pngName}">PNG</a>
+              </div>
+            </div>
+          `;
+          resultsGrid.appendChild(card);
+        }
+
+        resultsSub.textContent = `Generated ${generatedItems.length} 4K PNG(s) and ${generatedItems.length} 9:16 video(s) (${vidW}×${vidH}, ${duration}s).`;
+        resultsPanel.classList.add('visible');
+        setStatus(`Done! All ${generatedItems.length} videos are ready to preview or download.`);
+      } catch (err) {
+        setStatus(`Error: ${err.message}`, { error: true });
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+
+    downloadAllBtn.addEventListener('click', async () => {
+      if (!generatedItems.length) return;
+      if (typeof JSZip === 'undefined') {
+        setStatus('JSZip not loaded; download individual videos below.', { error: true });
+        return;
+      }
+      downloadAllBtn.disabled = true;
+      downloadAllBtn.textContent = 'Preparing ZIP...';
+      try {
+        const zip = new JSZip();
+        for (const item of generatedItems) {
+          zip.file(item.vidName, item.vidBlob);
+        }
+        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(zipBlob);
+        a.download = `CodingVishal_videos_${formatTimestamp()}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } finally {
+        downloadAllBtn.disabled = false;
+        downloadAllBtn.textContent = 'Download All Videos (ZIP)';
+      }
+    });
+  </script>
+</body>
+</html>
